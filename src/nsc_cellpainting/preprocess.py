@@ -13,8 +13,8 @@ Steps (paper settings in brackets):
 
 The numerical steps are those of the paper scripts (archive/paper_snapshot_2026-12/
 Results/preprocess.py); the output is written with ``float_format="%.6g"`` as there.
-The full-plate CellProfiler tables are read whole (peak memory about 10-15 GB for the
-7.5 GB paper tables); 16-well subsets made with ``export-measurements`` need far less.
+The full-plate CellProfiler tables are read whole (peak memory 6.8 GB for the 7.5 GB
+paper tables); 16-well subsets made with ``export-measurements`` need far less.
 """
 
 from __future__ import annotations
@@ -133,8 +133,8 @@ def aggregate_cytoplasm(cfg: dict, cells: pd.DataFrame, agg_fn: str) -> pd.DataF
     """Cytoplasm objects with the (ImageNumber, ObjectNumber) of a kept cell, per well.
 
     IdentifyTertiaryObjects numbers each cytoplasm like its cell. A cell without a
-    cytoplasm object (none in the paper data except one; see README) simply contributes
-    no row here.
+    cytoplasm object (it happens when the nucleus covers the whole cell; one kept cell in
+    the paper data, see README) contributes to the Cells and Nuclei means only.
     """
     path = measurement_table(cfg, "Cytoplasm")
     header = pd.read_csv(path, nrows=0)

@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from .analysis import analyse_profiles, load_profiles
-from .config import output_path
+from .config import output_dir, output_path
 from .style import CONDITION_COLORS, save_figure
 
 CHANNELS = [("DNA", "DNA"), ("ConA", "ConA"), ("ActinWGA", "ActinWGA"), ("Mito", "Mito"),
@@ -199,7 +199,7 @@ def run(cfg: dict, overwrite: bool = False) -> None:
     """Write <output>/figures/<stem>.* for each configured variant."""
     res = analyse_profiles(load_profiles(output_path(cfg, "well_profiles.csv")), cfg)
     stats = pd.read_csv(output_path(cfg, "analysis", "stats_vs_control.tsv"), sep="\t")
-    out_dir = output_path(cfg, "figures", "x").parent
+    out_dir = output_dir(cfg, "figures")
     for variant, stem in cfg["figures"]["heatmap"]["variants"].items():
         if variant not in ("annotated", "journal"):
             raise SystemExit(f"unknown heatmap variant '{variant}' (annotated or journal)")

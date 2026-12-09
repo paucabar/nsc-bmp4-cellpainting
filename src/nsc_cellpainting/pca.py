@@ -14,7 +14,7 @@ from __future__ import annotations
 import pandas as pd
 
 from .analysis import analyse_profiles, load_profiles
-from .config import output_path
+from .config import output_dir, output_path
 from .style import CONDITION_COLORS, save_figure
 
 REPLICATE_MARKER = {"S1": "o", "S2": "s", "S3": "^", "S4": "D"}
@@ -90,7 +90,7 @@ def run(cfg: dict, overwrite: bool = False) -> None:
     print(f"{len(res.features)} features, {len(wells)} wells; PC1 {ev[0]:.1%}, PC2 {ev[1]:.1%}")
 
     fig = plot_pca(wells, coords, ev, cfg["experiment"]["conditions"])
-    save_figure(fig, output_path(cfg, "figures", "x").parent, cfg["figures"]["pca"]["stem"],
+    save_figure(fig, output_dir(cfg, "figures"), cfg["figures"]["pca"]["stem"],
                 overwrite=overwrite)
 
     out = pd.DataFrame({

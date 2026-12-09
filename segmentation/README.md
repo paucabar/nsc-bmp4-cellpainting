@@ -7,7 +7,7 @@ hard-coded for the analysis machine were replaced by arguments; otherwise the co
 
 | File | Purpose | Environment |
 |---|---|---|
-| `qupath/export_labels_for_cellpose.groovy` | QuPath script template that exports an image (`*_img.tif`) and its annotated cells as an instance mask (`*_mask.tif`) | QuPath |
+| `qupath/export_labels_for_cellpose.groovy` | QuPath script template that exports an image (`*_img.tif`) and its annotated cells as an instance mask (`*_mask.tif`); set `downsample = 1.0` for full resolution (the settings used for the paper export were not recorded; the exported pairs are full resolution) | QuPath |
 | `split_data.py` | split image/mask pairs into train/test/eval folders | any Python |
 | `setup_benchmark.py` | link the pairs into `data/` and run `split_data.py` | any Python |
 | `train_cpsam.py` | fine-tune CellposeSAM on `data/splits/train` (validation loss on `data/splits/test`) | Cellpose 4 |
@@ -29,7 +29,10 @@ hard-coded for the analysis machine were replaced by arguments; otherwise the co
   5 test / 5 eval. Cellpose skipped 3 training images with fewer than 5 masks (83 used).
 * **Training**: `train_cpsam.py` (learning rate 1e-5, weight decay 0.1, 200 epochs, from
   the CellposeSAM base model), Cellpose 4.0.8 (confirmed by the author). The exact command
-  line was not recorded.
+  line was not recorded; the equivalent is
+  `python train_cpsam.py --model_name cpsam_coculture_cellpainting_v4 --n_epochs 200`
+  run from this folder after `setup_benchmark.py` (train/test folders under `data/splits/`;
+  the script's default is 400 epochs).
 * **Benchmark** (`benchmark.py --also_pretrained`): mean F1 over IoU 0.50-0.90 on the 5 eval
   fields 0.702 fine-tuned vs 0.611 pretrained (`python -m nsc_cellpainting benchmark-f1`
   recomputes this from the saved per-image tables; 0.7025 has been quoted as 0.703).

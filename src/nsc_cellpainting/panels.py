@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import output_path, require_path
+from .config import output_dir, require_path
 from .style import save_figure
 
 
@@ -175,7 +175,7 @@ def workflow_panel(cfg: dict):
 def run(cfg: dict, overwrite: bool = False) -> None:
     """Write <output>/figures/<stem>.* for both panels (600 dpi for every format)."""
     import matplotlib.pyplot as plt
-    out_dir = output_path(cfg, "figures", "x").parent
+    out_dir = output_dir(cfg, "figures")
     for key, builder in (("channels_panel", channels_panel), ("workflow_panel", workflow_panel)):
         fig = builder(cfg)
         save_figure(fig, out_dir, cfg["figures"][key]["stem"], overwrite=overwrite, dpi_all=600)

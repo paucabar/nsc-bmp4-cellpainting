@@ -130,3 +130,10 @@ def output_path(cfg: dict, *parts: str) -> Path:
     p = require_path(cfg, "paths", "output_dir").joinpath(*parts)
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
+
+
+def output_dir(cfg: dict, *parts: str) -> Path:
+    """Folder under paths.output_dir (created if needed)."""
+    p = require_path(cfg, "paths", "output_dir").joinpath(*parts)
+    p.mkdir(parents=True, exist_ok=True)
+    return p

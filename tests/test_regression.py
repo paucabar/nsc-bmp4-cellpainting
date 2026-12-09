@@ -11,7 +11,7 @@ holds the CellProfiler tables of the paper. The test writes into a temporary out
   default scikit-learn PCA solver is randomized and unseeded; exact identity is impossible).
 
 Needs the `cell-analysis` environment (scikit-learn 1.8.0 for the published PCA signs) and
-about 15 GB of free memory for the full-plate tables. Runtime about 3-5 min.
+about 7 GB of free memory for the full-plate tables. Runtime about 3-5 min.
 """
 
 from __future__ import annotations
