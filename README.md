@@ -50,9 +50,9 @@ these files has been tested; the outputs were reproduced in the original environ
 
 ## Data
 
-Expected layout of the data folder (`paths.data_root`), as planned for the data deposit
-(raw images: BioImage Archive; tables, model and example segmentations: Zenodo; DOIs to be
-added):
+Expected layout of the data folder (`paths.data_root`). The images, tables, model and
+example segmentations will be deposited in public archives (BioImage Archive / Zenodo; links
+to be added here):
 
 ```
 <data_root>/
