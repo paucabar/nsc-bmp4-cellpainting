@@ -1,0 +1,2 @@
+# Keep the paper snapshot byte-for-byte as it was run (some files have CRLF line endings).
+archive/paper_snapshot_2026-12/** -text
