@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this software release."
+type: software
+title: "Cell Painting profiling of Control vs BMP4-treated adult neural stem cells (code for the mCAT paper)"
+abstract: >-
+  Analysis code for the Cell Painting experiment of the mCAT paper: CellProfiler pipelines
+  (maximum projection; measurement with a fine-tuned CellposeSAM model run through RunCellpose
+  in Docker), the CellposeSAM fine-tuning and benchmark scripts, and a Python package that
+  turns CellProfiler single-cell tables into well profiles, filters and normalises features,
+  tests BMP4 against Control with mice as the pairing unit, and draws the paper figures and
+  source data.
+authors:
+  - family-names: Carrillo-Barberà
+    given-names: Pau
+    orcid: "https://orcid.org/0000-0002-6214-6238"
+license: Apache-2.0
+version: 1.0.0
+# repository-code and doi to be added when the repository is published and archived on Zenodo
+keywords:
+  - Cell Painting
+  - morphological profiling
+  - neural stem cells
+  - BMP4
+  - quiescence
+  - CellProfiler
+  - Cellpose-SAM
