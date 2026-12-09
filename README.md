@@ -44,6 +44,10 @@ conda env create -f environment.yml          # -> env "nsc-cellpainting"
 conda env create -f envs/figures-base.yml    # -> env "nsc-cellpainting-figures"
 ```
 
+Run every command from an activated environment (`conda activate nsc-cellpainting`).
+On Windows, calling the environment's `python.exe` directly without activating it can
+crash on `import numpy`, because the MKL libraries are only found on the activated `PATH`.
+
 A single environment with all packages (`pip install -e ".[figures,test]"` into the first)
 should work but was not used for the paper and is untested. No fresh installation from
 these files has been tested; the outputs were reproduced in the original environments.
