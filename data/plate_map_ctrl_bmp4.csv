@@ -1,0 +1,17 @@
+well,sample,condition,replicate
+A1,S1,Control,1
+A2,S1,Control,2
+B1,S2,Control,1
+B2,S2,Control,2
+C1,S3,Control,1
+C2,S3,Control,2
+D1,S4,Control,1
+D2,S4,Control,2
+E1,S1,BMP4,1
+E2,S1,BMP4,2
+F1,S2,BMP4,1
+F2,S2,BMP4,2
+G1,S3,BMP4,1
+G2,S3,BMP4,2
+H1,S4,BMP4,1
+H2,S4,BMP4,2
