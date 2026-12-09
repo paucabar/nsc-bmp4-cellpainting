@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nsc-cellpainting"
+version = "1.0.0"
+description = "Cell Painting profiling of Control vs BMP4-treated adult neural stem cells (mCAT paper)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Pau Carrillo-Barberà"}]
+requires-python = ">=3.11"
+# Versions that produced the paper outputs are pinned in environment.yml and envs/.
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+figures = ["tifffile", "scikit-image", "pillow", "openpyxl"]
+test = ["pytest"]
+
+[project.scripts]
+nsc-cellpainting = "nsc_cellpainting.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: end-to-end regression against the frozen paper outputs (needs the data)"]

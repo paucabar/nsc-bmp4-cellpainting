@@ -1,0 +1,28 @@
+# Local configuration and outputs (never commit data)
+config/local.yaml
+outputs/
+*.csv
+!data/plate_map_ctrl_bmp4.csv
+!reference/**/*.csv
+*.xlsx
+*.tif
+*.tiff
+*.npy
+*.pt
+*.pth
+*.cpproj
+*.h5
+
+# Model weights (CellposeSAM models have no extension)
+cpsam_*
+
+# Python / OS clutter
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+Thumbs.db
+desktop.ini
+.DS_Store
+.env
