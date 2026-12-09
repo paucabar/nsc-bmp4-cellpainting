@@ -1,0 +1,2 @@
+MAP (condition-level): 0.812  (random baseline ≈ 0.47)
+  n_wells=16, n_features=2341

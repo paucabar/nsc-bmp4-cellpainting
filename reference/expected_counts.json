@@ -1,0 +1,21 @@
+{
+  "_source": "Numbers reported in the paper / methods (counts of the 2026 analysis); checked by tests/test_regression.py",
+  "fields_kept": 683,
+  "fields_acquired": 928,
+  "cells_kept": 8538,
+  "cells_in_kept_fields": 9442,
+  "cells_per_condition": {"BMP4": 4643, "Control": 3895},
+  "n_wells": 16,
+  "n_features_measured": 3347,
+  "n_features_after_nan_variance_filter": 3136,
+  "n_features_analysed": 2341,
+  "n_features_analysed_by_compartment": {"Cells": 806, "Cytoplasm": 776, "Nuclei": 759},
+  "map": 0.812,
+  "n_significant_q05": 1277,
+  "n_up": 491,
+  "n_down": 786,
+  "mito_significant": 99,
+  "mito_tested": 329,
+  "mito_up": 69,
+  "pca_explained_variance_pct": [62.08, 13.33]
+}
