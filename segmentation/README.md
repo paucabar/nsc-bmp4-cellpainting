@@ -12,7 +12,6 @@ hard-coded for the analysis machine were replaced by arguments; otherwise the co
 | `setup_benchmark.py` | link the pairs into `data/` and run `split_data.py` | any Python |
 | `train_cpsam.py` | fine-tune CellposeSAM on `data/splits/train` (validation loss on `data/splits/test`) | Cellpose 4 |
 | `benchmark.py`, `segmentation_evaluator.py` | F1 / precision / recall at IoU 0.50-0.90 on `data/splits/eval`, fine-tuned vs pretrained | Cellpose 4 |
-| `example_fields/segment_nuclei_cellprofiler.py`, `example_fields/segment_control_mito.py` | segment the example Control fields shown in Suppl. Fig. 1A (cells with the model, nuclei with the pipeline's IdentifyPrimaryObjects settings) | CellProfiler 4.2.8; Cellpose 4 |
 
 ## What was done (sources: project notes and `methods` text of the analysis; checks noted)
 
@@ -21,9 +20,12 @@ hard-coded for the analysis machine were replaced by arguments; otherwise the co
   QuPath and exported as 1080 x 1080 instance masks. Counted from the 96 image/mask pairs of
   the split folders: 45 Control, 20 BMP4 and 31 fields from co-culture conditions of the same
   plate that are not part of the paper (19 NSC + BEND endothelial cells, 12 NSC + BEND +
-  Noggin). (The annotation log lists 46 Control fields, i.e. 97 in total.) The GT images are a separate export of the same fields, not the
-  CellProfiler projections; their file names use the Harmony row/column (`R05-C01` = well E1)
-  but the field numbering may not match the projection file names (project notes).
+  Noggin). (The annotation log lists 46 Control fields, i.e. 97 in total.) The GT file names
+  use the Harmony row/column (`R05-C01` = well E1) and a **0-based** field number (PTBIOP
+  importer), so `R04-C01-F35` is Harmony field 36 (projection `r04c01f36p20-ch..t01.tiff`).
+  The two-channel GT images equal the CellProfiler maximum projections [ch01, ch03] of
+  that field pixel for pixel (all 65 Control/BMP4 pairs, checked 2026-12-10);
+  `../tools/make_gt_images.py` rebuilds them from the projections.
 * **Split**: `setup_benchmark.py --eval_fraction 0.05 --test_fraction 0.05 --seed 7`
   (re-derived 2026-12-09: this call reproduces the published split exactly): 86 train /
   5 test / 5 eval. Cellpose skipped 3 training images with fewer than 5 masks (83 used).
@@ -50,17 +52,3 @@ The paper deposit is planned to contain the Control and BMP4 ground truth only (
 With it you can re-run `benchmark.py` on the 4 Control/BMP4 eval fields, but not retrain the
 model exactly (31 training/test/eval fields come from conditions outside the paper). The model
 weights themselves are deposited (Zenodo).
-
-## Example fields (Suppl. Fig. 1A inputs)
-
-```
-CP_DATA_ROOT=<data folder> python example_fields/segment_nuclei_cellprofiler.py   # CellProfiler env
-CP_DATA_ROOT=<data folder> python example_fields/segment_control_mito.py --diameter 80   # Cellpose env, GPU
-```
-
-`<data folder>` needs `max_projections/`, `measurements/CellPainting_Image.csv` and
-`models/cpsam_coculture_cellpainting_v4`; output goes to `<data folder>/example_segmentation/`.
-Checked 2026-12-09: both scripts, as committed here, reproduce the published label PNGs and
-nucleus label images pixel for pixel (Cellpose 4.0.8, CellProfiler 4.2.8.1). The
-`<name>_composite.tif` files of the original folder came from a separate helper script and
-are not needed for the figure.

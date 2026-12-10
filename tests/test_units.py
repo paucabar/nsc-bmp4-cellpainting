@@ -128,6 +128,24 @@ def test_analyse_profiles_toy():
     assert s["mito_tested"] == 1 and s["n_wells"] == 16
 
 
+def test_analyse_writes_tables_only(tmp_path):
+    rng = np.random.default_rng(2)
+    rows = [{"Well": f"{s}{cond}{rep}", "sample": s, "condition": cond, "replicate": rep,
+             "cell_count": 100, "Cells_Intensity_MeanIntensity_Mito": rng.normal(0, 1),
+             "Cells_AreaShape_Area": rng.normal(100, 1)}
+            for s in ["S1", "S2", "S3", "S4"] for cond in ("Control", "BMP4") for rep in (1, 2)]
+    out = tmp_path / "out"
+    out.mkdir()
+    pd.DataFrame(rows).to_csv(out / "well_profiles.csv", index=False)
+    cfg = _toy_cfg()
+    cfg["paths"] = {"output_dir": str(out)}
+    analysis.run(cfg)
+    written = sorted(p.relative_to(out / "analysis").as_posix()
+                     for p in (out / "analysis").rglob("*"))
+    assert written == ["features_analysed.tsv", "qc_excluded_features.tsv",
+                       "replicate_map_score.txt", "stats_vs_control.tsv", "summary.json"]
+
+
 def test_feature_annotation():
     f = "Cytoplasm_Correlation_Manders_ConA_Mito"
     assert analysis.module_of(f) == "Correlation"
@@ -161,14 +179,6 @@ def test_config_paths(tmp_path):
     assert Path(cfg["plate_map"]) == (REPO / "data" / "plate_map_ctrl_bmp4.csv").resolve()
     # paper parameters
     assert cfg["analysis"] == {"max_nan_frac": 0.2, "min_variance": 1e-6, "max_within_condition_sd": 2.0}
-    assert cfg["imaging"]["pixel_size_um"] == 0.5934
-
-
-def test_paper_scale_bar_is_the_published_bar():
-    cfg = load_config([REPO / "config" / "paper_ctrl_bmp4.yaml"])
-    for key in ("channels_panel", "workflow_panel"):
-        bar_px = cfg["figures"][key]["scale_bar_um"] / cfg["imaging"]["pixel_size_um"]
-        assert bar_px == 20 / 0.2982          # bit-identical to the published panels
 
 
 # ── preprocess on synthetic CellProfiler tables ───────────────────────────────

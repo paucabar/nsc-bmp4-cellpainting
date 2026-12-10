@@ -8,11 +8,8 @@ paths:
   # Inputs, relative to data_root:
   measurements_dir: measurements     # CellProfiler ExportToSpreadsheet tables
   measurement_prefix: CellPainting_  # -> CellPainting_Image.csv, _Cells.csv, _Nuclei.csv, _Cytoplasm.csv
-  max_projections_dir: max_projections          # r{RR}c{CC}f{FF}p20-ch{NN}t01.tiff (panels only)
-  segmentation_examples_dir: example_segmentation  # label PNGs for Suppl. Fig. 1A (panels only)
   benchmark_results_dir: cellpose_benchmark/results_v4  # finetuned/pretrained_results.csv
-  # Outside the data deposit (absolute or relative to the config file that sets it):
-  exm_root: null                     # outputs of the ExM analysis (source-data workbook only)
+  # Absolute or relative to the config file that sets it:
   output_dir: null                   # set in the local config
 
 # 16 wells: rows A-D Control, E-H BMP4; rows A/E = mouse S1 ... D/H = S4; columns 1-2 =
@@ -23,11 +20,6 @@ experiment:
   control: Control
   treatment: BMP4
   conditions: [Control, BMP4]        # plotting order
-
-imaging:
-  # Operetta CLS, 20x water NA 1.0, 2x2 binning, 1080 x 1080 px. Harmony images/index.xml:
-  # ImageResolutionX = 5.93376e-7 m. Used for areas in the source data and for scale bars.
-  pixel_size_um: 0.5934
 
 preprocess:
   focus_threshold: null              # no focus filter (ImageQuality_PowerLogLogSlope_DNA)
@@ -51,36 +43,3 @@ figures:
     variants:                                      # Fig. 1C (journal = published design)
       annotated: heatmap_by_channel_types_wavelength
       journal: heatmap_by_channel_types_wavelength_fig
-  channels_panel:                                  # Fig. 1A
-    stem: cp_channels_panel
-    crop_px: 400
-    figsize_in: [6.4, 3.35]
-    percentiles: [1.0, 99.8]
-    # The published bar is 67.07 px (drawn as "20 um at 0.2982 um/px"), which is 39.80 um at
-    # the true pixel size; this value reproduces it exactly. Use 40 for new figures.
-    scale_bar_um: 39.798792756539235
-    fields:
-      - {label: Control, stem: r04c01f31, origin_xy: [440, 360]}   # D1, mouse S4
-      - {label: BMP4, stem: r07c01f17, origin_xy: [150, 600]}      # G1, mouse S3
-    channels:
-      - {suffix: ch01, title: DNA, rgb: [0.25, 0.55, 1.00]}
-      - {suffix: ch02, title: ConA, rgb: [0.20, 1.00, 0.25]}
-      - {suffix: ch03, title: ActinWGA, rgb: [1.00, 0.60, 0.00]}
-      - {suffix: ch04, title: Mito, rgb: [1.00, 0.20, 1.00]}
-  workflow_panel:                                  # Suppl. Fig. 1A
-    stem: cp_workflow_panel
-    field: r03c02f24                               # Control, well C2, mouse S3
-    segmentation_folder: Control_C2_f24_img778
-    origin_xy: [380, 62]
-    crop_px: 465
-    figsize_in: [6.4, 3.75]
-    percentiles: [1.0, 99.8]
-    outline_rgb: [31, 119, 180]
-    scale_bar_um: 39.798792756539235               # see channels_panel
-    channels:
-      - {suffix: ch01, title: "DNA\n(nuclei)", rgb: [0.25, 0.55, 1.00]}
-      - {suffix: ch02, title: "ConA\n(endoplasmic reticulum)", rgb: [0.20, 1.00, 0.25]}
-      - {suffix: ch03, title: "ActinWGA\n(actin, Golgi, PM, RNA)", rgb: [1.00, 0.60, 0.00]}
-      - {suffix: ch04, title: "Mito\n(mitochondria)", rgb: [1.00, 0.20, 1.00]}
-  source_data:
-    workbook: mCAT_CellPainting_ExM_source_data.xlsx

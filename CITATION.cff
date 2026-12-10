@@ -1,26 +1,43 @@
 cff-version: 1.2.0
-message: "If you use this code, please cite the paper and this software release."
+message: >-
+  If you use this software, please cite it using the metadata below and the
+  associated article (to be added once published).
 type: software
-title: "Cell Painting profiling of Control vs BMP4-treated adult neural stem cells (code for the mCAT paper)"
+title: "nsc-bmp4-cellpainting: Cell Painting profiling of Control vs BMP4-treated adult neural stem cells"
 abstract: >-
-  Analysis code for the Cell Painting experiment of the mCAT paper: CellProfiler pipelines
-  (maximum projection; measurement with a fine-tuned CellposeSAM model run through RunCellpose
-  in Docker), the CellposeSAM fine-tuning and benchmark scripts, and a Python package that
-  turns CellProfiler single-cell tables into well profiles, filters and normalises features,
-  tests BMP4 against Control with mice as the pairing unit, and draws the paper figures and
-  source data.
+  Cell Painting morphological profiling from CellProfiler single-cell tables to
+  per-well profiles, feature filtering and normalisation, and paired statistics with the
+  biological replicate (mouse) as the pairing unit. Includes the CellProfiler pipelines
+  (maximum projection; measurement with a fine-tuned CellposeSAM model run through
+  RunCellpose in Docker) and the CellposeSAM fine-tuning and benchmark scripts. It
+  contains the analysis code behind the Cell Painting part of a study of Control vs
+  BMP4-treated adult mouse neural stem cells (16 wells from 4 mice, 2,341 features).
 authors:
   - family-names: Carrillo-Barberà
     given-names: Pau
     orcid: "https://orcid.org/0000-0002-6214-6238"
+repository-code: "https://github.com/paucabar/nsc-bmp4-cellpainting"
 license: Apache-2.0
 version: 1.0.0
-# repository-code and doi to be added when the repository is published and archived on Zenodo
 keywords:
   - Cell Painting
   - morphological profiling
+  - image-based profiling
+  - CellProfiler
+  - Cellpose-SAM
+  - bioimage analysis
   - neural stem cells
   - BMP4
   - quiescence
-  - CellProfiler
-  - Cellpose-SAM
+# Placeholders, to be filled in on publication (add only once the DOIs exist):
+# doi: "<Zenodo DOI of this software release>"
+# preferred-citation:
+#   type: article
+#   title: "<article title>"
+#   authors:
+#     - family-names: Carrillo-Barberà
+#       given-names: Pau
+#       orcid: "https://orcid.org/0000-0002-6214-6238"
+#   journal: "<journal>"
+#   year: <year>
+#   doi: "<article DOI>"

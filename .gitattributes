@@ -1,6 +1,6 @@
-# Keep the paper snapshot byte-for-byte as it was run (some files have CRLF line endings).
-archive/paper_snapshot_2026-12/** -text
-
 # Frozen reference tables are compared byte for byte: never convert line endings.
 reference/** -text
 data/*.csv -text
+
+# Patch applied with git apply / patch: keep its line endings exactly.
+pipelines/cellprofiler/*.patch -text

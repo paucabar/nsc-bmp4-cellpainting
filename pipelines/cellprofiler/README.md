@@ -30,13 +30,31 @@ Both portable files load without errors in CellProfiler 4.2.8.1 with the plugin 
 
 ## RunCellpose plugin
 
-RunCellpose comes from CellProfiler-plugins (`active_plugins/runcellpose.py`) at commit
-`9a19e1a` of the author's local clone: upstream `CellProfiler/CellProfiler-plugins` commit
-`2a17dff` plus one local commit that (1) maps `numpy._core` to `numpy.core` so CellProfiler
-(numpy 1.x) can read Cellpose 4 output written with numpy 2.x, and (2) adds the local Docker
-images `cellpose-custom:4.0.6-cu128` / `cellpose-pretrained:4.0.6-cu128` to the v4 image list.
-**This commit is not published yet**; until it is (e.g. on a fork), apply the same two changes
-to `runcellpose.py` by hand.
+RunCellpose comes from CellProfiler-plugins (`active_plugins/runcellpose.py`): upstream
+[CellProfiler/CellProfiler-plugins](https://github.com/CellProfiler/CellProfiler-plugins)
+commit `2a17dffe13de8f5e397f42ce2cc38f772d84fe21` (2025-12-18, "fix cellpose GPU flags (#269)",
+on `master`) with two local compatibility edits, stored here as `runcellpose_compat.patch`:
+
+1. **numpy `_core` shim.** Cellpose 4 (numpy 2.x) writes its output with pickle references to
+   `numpy._core`, a module that does not exist in numpy 1.x, which CellProfiler 4.2.8 uses.
+   The edit maps `numpy._core` to `numpy.core` at import so that the output can be read.
+2. **Local Docker images.** Adds `cellpose-pretrained:4.0.6-cu128` and
+   `cellpose-custom:4.0.6-cu128` to the selectable Cellpose v4 Docker images. These are local
+   builds of Cellpose 4.0.6 with PyTorch for CUDA 12.8, needed for NVIDIA Blackwell
+   (RTX 50-series, sm_120) GPUs; the recipe of the custom image is in `../../docker/`.
+
+Neither edit changes the segmentation: the first only lets the result be unpickled, the second
+only adds image names to a list. Apply the patch to a clone of CellProfiler-plugins:
+
+```
+git clone https://github.com/CellProfiler/CellProfiler-plugins
+cd CellProfiler-plugins
+git checkout 2a17dffe13de8f5e397f42ce2cc38f772d84fe21
+git apply <this repository>/pipelines/cellprofiler/runcellpose_compat.patch
+```
+
+The patch file keeps the original line endings (`.gitattributes`); `git apply --check` succeeds
+on that commit (checked 2026-12-10).
 
 RunCellpose settings used: Cellpose v4 in Docker (`cellpose-custom:4.0.6-cu128`, see `docker/`),
 custom model `cpsam_coculture_cellpainting_v4`, input ActinWGA with DNA as the nuclei image,

@@ -9,6 +9,7 @@ description = "Cell Painting profiling of Control vs BMP4-treated adult neural s
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [{name = "Pau Carrillo-Barberà"}]
+keywords = ["Cell Painting", "morphological profiling", "CellProfiler", "bioimage analysis"]
 requires-python = ">=3.11"
 # Versions that produced the paper outputs are pinned in environment.yml and envs/.
 dependencies = [
@@ -21,8 +22,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-figures = ["tifffile", "scikit-image", "pillow", "openpyxl"]
+tools = ["tifffile", "pillow"]   # tools/make_gt_images.py, tools/compare_outputs.py (PNG)
 test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/paucabar/nsc-bmp4-cellpainting"
+Repository = "https://github.com/paucabar/nsc-bmp4-cellpainting"
+Issues = "https://github.com/paucabar/nsc-bmp4-cellpainting/issues"
 
 [project.scripts]
 nsc-cellpainting = "nsc_cellpainting.cli:main"

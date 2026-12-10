@@ -8,8 +8,6 @@ Every file is first compared byte for byte. If the bytes differ:
         (clip paths, markers, images) renamed in order of appearance; as a last resort,
         numbers may differ by <= GEOM_TOL.
   CSV:  numeric columns may differ by <= TOL x the column's largest |value|.
-  XLSX: every non-empty cell (value, type, number format); float cells may differ by
-        <= TOL x XLSX_SCALE.
 TSV/TXT must be byte-identical. The tolerances exist only for the PCA outputs: scikit-learn's
 default PCA solver is an unseeded randomized SVD for 16 x 2,341 data, so PCA scores vary
 between runs by ~1e-9 to 1e-6 (scores range about +/-60).
@@ -67,7 +65,7 @@ def norm_svg(t):
     # matplotlib ids salted per run: clip paths 'p', markers 'm', images 'image' + 10 hex digits
     return re.sub(r"(?<![0-9a-zA-Z])(p|m|image)[0-9a-f]{10}(?![0-9a-zA-Z])", sub, t)
 
-TOL = 1e-6   # CSV/XLSX: allowed |difference| relative to the largest |value| of the column
+TOL = 1e-6   # CSV: allowed |difference| relative to the largest |value| of the column
 
 def cmp_csv_numeric(a, b):
     import pandas as pd, numpy as np
@@ -91,33 +89,6 @@ def cmp_png(a, b):
         return f"PNG shape differs {A.shape} vs {B.shape}"
     d = (A.astype(int) != B.astype(int)).any(axis=-1) if A.ndim == 3 else (A != B)
     return "PNG pixel-identical" if not d.any() else f"PNG pixels differ: {int(d.sum())} px"
-
-XLSX_SCALE = 100.0   # PCA scores are of order 10-60
-
-def cmp_xlsx(a, b):
-    import openpyxl
-    wa, wb = openpyxl.load_workbook(a), openpyxl.load_workbook(b)
-    if wa.sheetnames != wb.sheetnames:
-        return f"XLSX sheet names differ {wa.sheetnames} vs {wb.sheetnames}"
-    n = 0; diffs = []
-    for name in wa.sheetnames:
-        sa, sb = wa[name], wb[name]
-        ca = {c.coordinate: (type(c.value).__name__, c.value, c.number_format) for r in sa.iter_rows() for c in r if c.value is not None}
-        cb = {c.coordinate: (type(c.value).__name__, c.value, c.number_format) for r in sb.iter_rows() for c in r if c.value is not None}
-        n += len(ca)
-        for k in sorted(set(ca) | set(cb)):
-            if ca.get(k) != cb.get(k):
-                diffs.append((name, k, ca.get(k), cb.get(k)))
-    if diffs:
-        tol_ok = all(isinstance(x[2], tuple) and isinstance(x[3], tuple) and x[2][0] == x[3][0] == "float"
-                     and x[2][2] == x[3][2] and abs(x[2][1] - x[3][1]) <= TOL * XLSX_SCALE for x in diffs)
-        sheets = sorted({x[0] for x in diffs})
-        if tol_ok:
-            m = max(abs(x[2][1] - x[3][1]) for x in diffs)
-            return (f"XLSX {n} cells: all identical except {len(diffs)} float cells in {sheets} equal within "
-                    f"rtol {TOL:g} (max abs diff {m:.2e}); number formats identical")
-        return f"XLSX {len(diffs)} cell differences in {sheets}, e.g. {diffs[:5]}"
-    return f"XLSX all {n} non-empty cells identical (value, type, number format) in {len(wa.sheetnames)} sheets"
 
 def compare(ref, new):
     if not new.exists():
@@ -150,8 +121,6 @@ def compare(ref, new):
         return "SVG DIFFERS"
     if ext == ".csv":
         return "bytes differ; " + cmp_csv_numeric(ref, new)
-    if ext == ".xlsx":
-        return "bytes differ (zip timestamps); " + cmp_xlsx(ref, new)
     return "DIFFERS"
 
 if __name__ == "__main__":
@@ -160,7 +129,7 @@ if __name__ == "__main__":
     for rel in sys.argv[3:]:
         rel_ref, _, rel_new = rel.partition("=")
         r = compare(ref / rel_ref, new / (rel_new or rel_ref))
-        ok = any(k in r for k in ("byte-identical", "pixel-identical", "except", "streams identical", "cells identical", "within rtol", "only in coordinates"))
+        ok = any(k in r for k in ("byte-identical", "pixel-identical", "except", "streams identical", "within rtol", "only in coordinates"))
         bad += not ok
         print(f"{'OK  ' if ok else 'FAIL'} {rel}: {r}")
     print(f"\n{len(sys.argv) - 3 - bad} OK, {bad} FAIL")

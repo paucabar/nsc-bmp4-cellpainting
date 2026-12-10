@@ -8,10 +8,10 @@ every parameter of the paper analysis; a local, git-ignored file (see
 Path rules
 ----------
 * ``paths.data_root``: absolute, or relative to the directory of the config file that sets it.
-* Input folders/files under ``paths`` (measurements, max projections, ...): relative to
+* Input folders under ``paths`` (measurements, benchmark results): relative to
   ``paths.data_root`` unless absolute.
-* ``paths.output_dir``, ``paths.exm_root`` and ``plate_map``: absolute, or relative to the
-  directory of the config file that sets them.
+* ``paths.output_dir`` and ``plate_map``: absolute, or relative to the directory of the
+  config file that sets them.
 """
 
 from __future__ import annotations
@@ -23,11 +23,9 @@ from typing import Any
 import yaml
 
 # Keys under `paths` that point into the data deposit (resolved against data_root).
-DATA_PATH_KEYS = ("measurements_dir", "max_projections_dir", "segmentation_examples_dir",
-                  "benchmark_results_dir")
+DATA_PATH_KEYS = ("measurements_dir", "benchmark_results_dir")
 # Keys resolved against the directory of the config file that defines them.
-CONFIG_RELATIVE_KEYS = (("paths", "data_root"), ("paths", "output_dir"), ("paths", "exm_root"),
-                        ("plate_map",))
+CONFIG_RELATIVE_KEYS = (("paths", "data_root"), ("paths", "output_dir"), ("plate_map",))
 
 
 def _deep_merge(base: dict, override: dict) -> dict:

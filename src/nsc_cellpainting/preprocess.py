@@ -11,8 +11,8 @@ Steps (paper settings in brackets):
    a kept cell) tables per well [mean], prefix the features with the compartment, add the
    plate-map columns and drop wells with fewer than ``min_cells_per_well`` cells [10].
 
-The numerical steps are those of the paper scripts (archive/paper_snapshot_2026-12/
-Results/preprocess.py); the output is written with ``float_format="%.6g"`` as there.
+The numerical steps are those of the scripts that produced the published outputs; the output
+is written with ``float_format="%.6g"`` as there.
 The full-plate CellProfiler tables are read whole (peak memory 6.8 GB for the 7.5 GB
 paper tables); 16-well subsets made with ``export-measurements`` need far less.
 """
@@ -129,8 +129,10 @@ def aggregate_nuclei(cfg: dict, cells: pd.DataFrame, agg_fn: str) -> pd.DataFram
     return result.rename(columns={c: f"Nuclei_{c}" for c in feat_cols})
 
 
-def aggregate_cytoplasm(cfg: dict, cells: pd.DataFrame, agg_fn: str) -> pd.DataFrame:
+def aggregate_cytoplasm(cfg: dict, cells: pd.DataFrame, agg_fn: str) -> tuple[pd.DataFrame, int]:
     """Cytoplasm objects with the (ImageNumber, ObjectNumber) of a kept cell, per well.
+
+    Returns (per-well table, number of cytoplasm objects of kept cells).
 
     IdentifyTertiaryObjects numbers each cytoplasm like its cell. A cell without a
     cytoplasm object (it happens when the nucleus covers the whole cell; one kept cell in

@@ -1,15 +1,18 @@
-# Cell Painting profiling of Control vs BMP4-treated adult neural stem cells
+# nsc-bmp4-cellpainting
 
-Code behind the Cell Painting results of the associated article (*in preparation*):
-morphological profiles of adult
-mouse neural stem cells (NSCs) kept proliferating (Control, vehicle) or made quiescent with
-BMP4, imaged on an Operetta CLS and analysed with CellProfiler.
+Cell Painting profiling of Control vs BMP4-treated adult neural stem cells. The Python
+package is imported as `nsc_cellpainting`.
+
+This repository holds the code for the Cell Painting analysis of *<article title>*
+(citation to be added on publication): morphological profiles of adult mouse neural stem
+cells (NSCs) kept proliferating (Control, vehicle) or made quiescent with BMP4, imaged on an
+Operetta CLS and analysed with CellProfiler.
 
 It turns CellProfiler single-cell tables into one profile per well, filters and normalises
-the features, tests BMP4 against Control with the mouse as the pairing unit, and draws the
-paper's Cell Painting panels (Fig. 1A–C, Suppl. Fig. 1A) and source-data workbook. The
-CellProfiler pipelines, the Cellpose model training/benchmark scripts and the Docker recipe
-used for segmentation are included.
+the features, tests BMP4 against Control with the mouse as the pairing unit, and plots the
+results (PCA, Fig. 1B; feature heatmap, Fig. 1C). The CellProfiler pipelines, the Cellpose
+model training/benchmark scripts, the Docker recipe used for segmentation and the scripts
+used to prepare the image deposit are included.
 
 ## Contents
 
@@ -18,82 +21,108 @@ used for segmentation are included.
 | `src/nsc_cellpainting/` | the analysis package; command line `python -m nsc_cellpainting` |
 | `config/` | `paper_ctrl_bmp4.yaml` (all paper parameters), `local.example.yaml` (your paths) |
 | `data/plate_map_ctrl_bmp4.csv` | the 16 wells analysed: well, sample (mouse), condition, replicate (well) |
-| `pipelines/cellprofiler/` | max-projection and measurement pipelines (`.cppipe`), RunCellpose plugin notes |
+| `pipelines/cellprofiler/` | max-projection and measurement pipelines (`.cppipe`), RunCellpose compatibility patch and notes |
 | `docker/` | recipe of the Cellpose 4.0.6 / CUDA 12.8 image used by RunCellpose |
-| `segmentation/` | CellposeSAM fine-tuning, split and benchmark scripts; example-field segmentation |
+| `segmentation/` | CellposeSAM fine-tuning, split and benchmark scripts |
 | `envs/`, `environment.yml` | exported conda environments that produced the outputs |
 | `reference/` | frozen paper tables used by the regression test |
 | `tests/` | unit tests and the end-to-end regression test |
-| `tools/` | `.cpproj` → `.cppipe` extraction; output comparison used for the regression |
-| `archive/paper_snapshot_2026-12/` | verbatim copies of the scripts that produced the published outputs (provenance only) |
+| `tools/` | deposit preparation (Harmony index filter, ground-truth images); `.cpproj` → `.cppipe` extraction; output comparison used for the regression |
 
 ## Install
 
 No package needs to be installed; run from the repository root with `src` on the path, or
 `pip install -e .` into an environment.
 
-The paper outputs were made in two conda environments (details and lock files in `envs/`):
-
-* **`environment.yml`** (Python 3.11, numpy 2.4.3, pandas 2.3.3, scipy 1.17.1,
-  scikit-learn 1.8.0, matplotlib 3.10.9): steps `preprocess`, `analyse`, `pca`, `heatmap`.
-* **`envs/figures-base.yml`** (Python 3.12, numpy 1.26.4, pandas 2.2.2, matplotlib 3.9.2,
-  openpyxl, tifffile, scikit-image): steps `panels`, `source-data`.
+The paper outputs were made in one conda environment, exported as `environment.yml`
+(Python 3.11, numpy 2.4.3, pandas 2.3.3, scipy 1.17.1, scikit-learn 1.8.0, matplotlib 3.10.9);
+details and lock files in `envs/`.
 
 ```
+git clone https://github.com/paucabar/nsc-bmp4-cellpainting
+cd nsc-bmp4-cellpainting
 conda env create -f environment.yml          # -> env "nsc-cellpainting"
-conda env create -f envs/figures-base.yml    # -> env "nsc-cellpainting-figures"
 ```
 
 Run every command from an activated environment (`conda activate nsc-cellpainting`).
 On Windows, calling the environment's `python.exe` directly without activating it can
 crash on `import numpy`, because the MKL libraries are only found on the activated `PATH`.
 
-A single environment with all packages (`pip install -e ".[figures,test]"` into the first)
-should work but was not used for the paper and is untested. No fresh installation from
-these files has been tested; the outputs were reproduced in the original environments.
+`tools/make_gt_images.py` also needs tifffile (`pip install -e ".[tools]"`). No fresh
+installation from these files has been tested; the outputs were reproduced in the original
+environment.
 
 ## Data
 
-Expected layout of the data folder (`paths.data_root`). The images, tables, model and
-example segmentations will be deposited in public archives (BioImage Archive / Zenodo; links
-to be added here):
+Expected layout of the data folder (`paths.data_root`). The images, tables, ground truth and
+model will be deposited in public archives (BioImage Archive / Zenodo; links to be added
+here):
 
 ```
 <data_root>/
   measurements/CellPainting_Image.csv, _Cells.csv, _Nuclei.csv, _Cytoplasm.csv   # CellProfiler tables
-  max_projections/rRRcCCfFFp20-chNNt01.tiff        # only for the image panels
-  example_segmentation/Control_C2_f24_img778/...   # label PNGs, only for Suppl. Fig. 1A
   cellpose_benchmark/results_v4/{finetuned,pretrained}_results.csv   # only for benchmark-f1
 ```
 
 Every input folder can be pointed elsewhere in the local config. The tables may hold the
 full plate or only the plate-map wells (`export-measurements` writes such a subset).
 
+What each step needs from the data deposit (everything else is in this repository or is
+written by an earlier step):
+
+| Step | Files to download |
+|---|---|
+| `preprocess` (then `analyse`, `pca`, `heatmap`), regression test | the four CellProfiler tables `CellPainting_{Image,Cells,Nuclei,Cytoplasm}.csv` → `measurements/` |
+| `benchmark-f1` | `finetuned_results.csv`, `pretrained_results.csv` → `cellpose_benchmark/results_v4/` |
+| `segmentation/` scripts | model weights `cpsam_coculture_cellpainting_v4`; ground-truth image/mask pairs (`*_img.tif`, `*_mask.tif`, deposited ready to use); see `segmentation/README.md` |
+| from raw images | Harmony TIFF export of the 16 wells (with the filtered `index.xml`) |
+
 From raw images to tables (not needed to reproduce the figures from the tables):
 
-1. Harmony export of the plate as TIFF (20 planes x 4 channels per field; ch01 DNA, ch02 ConA,
-   ch03 ActinWGA, ch04 Mito; 0.5934 µm/px, 1080 x 1080 px, 58 fields per well).
+1. Harmony 5.3 export of the plate as TIFF (20 planes x 4 channels per field; ch01 DNA,
+   ch02 ConA, ch03 ActinWGA, ch04 Mito; 0.5934 µm/px, 1080 x 1080 px, 58 fields per well).
 2. `pipelines/cellprofiler/1_max_projection.cppipe` → maximum-intensity projections.
 3. `pipelines/cellprofiler/2_cell_painting_measurement.cppipe` → the four tables. Cells are
    segmented by RunCellpose with the fine-tuned CellposeSAM model
    `cpsam_coculture_cellpainting_v4` in Docker (`docker/`), nuclei by Otsu thresholding,
    cytoplasm = cell minus nucleus.
 
+### Deposit preparation (`tools/`)
+
+Two helper scripts were used to prepare the image deposit; they are not needed to reproduce
+the analysis. Both only read their inputs and write to a separate output folder.
+
+* `tools/filter_harmony_index.py` filters the Harmony `index.xml` (and `image.index.txt`) of
+  the full 32-well export to the 16 paper wells, keeping every remaining line byte for byte,
+  so that the deposited 16-well image folder opens in Bio-Formats/Fiji as a plate:
+
+  ```
+  python tools/filter_harmony_index.py <export>/images <out> --wells r01c01,r01c02,r02c01,r02c02,r03c01,r03c02,r04c01,r04c02,r05c01,r05c02,r06c01,r06c02,r07c01,r07c02,r08c01,r08c02
+  ```
+
+* `tools/make_gt_images.py` builds the two-channel ground-truth images (`*_img.tif`: DNA,
+  ActinWGA) that go with the hand-drawn masks (`*_mask.tif`) from the maximum projections:
+
+  ```
+  python tools/make_gt_images.py <max_projections> <masks folder> <out> [--compare <original *_img.tif folder>]
+  ```
+
+  The field numbers in the ground-truth file names are **0-based** (PTBIOP Operetta importer),
+  so `R04-C01-F35` is Harmony field 36 (`r04c01f36p20-ch01t01.tiff`, `...-ch03t01.tiff`). The
+  rebuilt images were pixel-identical to the annotated ones for all 65 Control/BMP4 pairs
+  (2026-12-10). The deposit holds the finished pairs, so users do not need to run this.
+
 ## Reproduce the paper
 
 ```
-cp config/local.example.yaml config/local.yaml     # then set data_root, output_dir, exm_root
+cp config/local.example.yaml config/local.yaml     # then set data_root and output_dir
 CFG="--config config/paper_ctrl_bmp4.yaml --config config/local.yaml"
 
-# environment.yml (nsc-cellpainting)
 python -m nsc_cellpainting preprocess $CFG
 python -m nsc_cellpainting analyse    $CFG
 python -m nsc_cellpainting pca        $CFG
 python -m nsc_cellpainting heatmap    $CFG
 python -m nsc_cellpainting benchmark-f1 $CFG
-# envs/figures-base.yml (nsc-cellpainting-figures)
-python -m nsc_cellpainting panels      $CFG
-python -m nsc_cellpainting source-data $CFG
 ```
 
 (`PYTHONPATH=src` if the package is not installed.) Steps refuse to overwrite existing
@@ -103,11 +132,9 @@ memory (peak 6.8 GB measured); with 16-well tables much less. Everything else ta
 | Step | Output (under `paths.output_dir`) | Paper |
 |---|---|---|
 | `preprocess` | `well_profiles.csv`, `qc/wells.tsv` | Methods counts (683/928 fields, 8,538/9,442 cells) |
-| `analyse` | `analysis/stats_vs_control.tsv`, `qc_excluded_features.tsv`, `features_analysed.tsv`, `replicate_map_score.txt`, `summary.json`, `analysis/figures/*_stats_ranked.pdf` | 3,136 → 2,341 features, MAP 0.812, 1,277 significant (491 up), Mito 99/329 |
-| `pca` | `pca/pca_scores.csv`, `figures/pca_control_bmp4.*` | Fig. 1B (PC1 62 %, PC2 13 %) |
-| `heatmap` | `figures/heatmap_by_channel_types_wavelength{,_fig}.*` | Fig. 1C (`_fig` = published design) |
-| `panels` | `figures/cp_channels_panel.*`, `figures/cp_workflow_panel.*` | Fig. 1A, Suppl. Fig. 1A |
-| `source-data` | `source_data/mCAT_CellPainting_ExM_source_data.xlsx` | source data of Figs 1–3, Suppl. Fig. 1 (needs the ExM outputs of the mito-exm-render analysis for the two ExM sheets) |
+| `analyse` | tables only: `analysis/stats_vs_control.tsv`, `qc_excluded_features.tsv`, `features_analysed.tsv`, `replicate_map_score.txt`, `summary.json` | 3,136 → 2,341 features, MAP 0.812, 1,277 significant (491 up), Mito 99/329 |
+| `pca` | `pca/pca_scores.csv` (scores and % variance), `figures/pca_control_bmp4.{pdf,svg,png}` | Fig. 1B (PC1 62 %, PC2 13 %) |
+| `heatmap` | `figures/heatmap_by_channel_types_wavelength{,_fig}.{pdf,svg,png}` | Fig. 1C (`_fig` = published design) |
 | `benchmark-f1` | `segmentation_benchmark/summary.tsv`, `per_image.tsv` | segmentation F1 (Methods) |
 | `export-measurements` | `measurements_subset/*.csv` | 16-well tables for deposit |
 
@@ -141,24 +168,19 @@ memory (peak 6.8 GB measured); with 16-well tables much less. Everything else ta
   `Metadata_Row`, `Metadata_Col` and `Count_Cells`.
 * `preprocess`, `analyse` and `export-measurements` are generic; `pca` expects samples named
   S1–S4 for its marker shapes; `heatmap` expects the four channel names DNA, ConA, ActinWGA,
-  Mito and conditions Control/BMP4; `panels` and `source-data` are specific to this paper.
+  Mito and conditions Control/BMP4.
   More than one treatment works in `analyse` (BH over all features x treatments, as in the
-  original code), but the summary and figures report `experiment.treatment` only.
+  original code), but the summary and the plots report `experiment.treatment` only.
 
 ## Known quirks (kept so the published numbers are reproduced)
 
 * **PCA is not bit-reproducible.** For a 16 x 2,341 matrix scikit-learn's default solver is
   a randomized SVD without a fixed seed, so PCA scores change between runs by ~1e-9 to 1e-6
-  (scores range ±60); the figure PNG and the 3-decimal workbook values do not change. The
-  published component signs were obtained with scikit-learn 1.8.0.
-* **Scale bars.** The panels were drawn with a pixel size of 0.2982 µm and a 20-µm setting,
-  i.e. a 67.07-px bar, which is 39.80 µm at the true pixel size of 0.5934 µm (Harmony
-  `index.xml`; binning 2); the legends state 40 µm. The paper config sets
-  `scale_bar_um: 39.798792756539235` to draw exactly that bar (a 40-µm setting moves it by
-  0.34 image pixels and changes the panel); use 40 for new figures.
+  (scores range ±60); the figure PNG does not change. The published component signs were
+  obtained with scikit-learn 1.8.0.
 * **Fig. 1C channel blocks** assign each feature to the *first* channel in its name, so
   colocalisation features such as `ConA_Mito` count under ConA: 85 Mito columns, while the
-  text and source data count all features that involve Mito (99 of 329).
+  text counts all features that involve Mito (99 of 329).
 * **One kept cell has no cytoplasm** (well D2, field 56: a 102-px cell inside its 851-px
   nucleus), so Cytoplasm means use 8,537 cells and Cells/Nuclei means 8,538.
 * `well_profiles.csv` is written with 6 significant digits and the analysis reads it back, as
@@ -180,11 +202,11 @@ NSC_CP_LOCAL_CONFIG=config/local.yaml python tests/run_tests.py -k regression
 The regression test reruns `preprocess`, `analyse` and `pca` on the paper tables into a
 temporary folder and checks that `well_profiles.csv`, `stats_vs_control.tsv`,
 `qc_excluded_features.tsv` and the MAP report are byte-identical to `reference/`, that all
-counts match, and that PCA scores agree within 1e-6 of their range. Figures and the workbook
-can be compared with `tools/compare_outputs.py` (PNG pixels; PDF/SVG content ignoring
-timestamps and random ids; workbook cell by cell). On 2026-12-09 every paper output was
-reproduced this way (tables byte-identical; figures identical apart from embedded dates/ids;
-PCA coordinates within 2e-6 pt).
+counts match, that `analyse` writes no figures, and that PCA scores agree within 1e-6 of
+their range. The PCA and heatmap figures can be compared with `tools/compare_outputs.py` (PNG
+pixels; PDF/SVG content ignoring timestamps and random ids). On 2026-12-09 every paper output
+was reproduced this way (tables byte-identical; figures identical apart from embedded
+dates/ids; PCA coordinates within 2e-6 pt).
 
 ## Provenance
 
@@ -196,6 +218,17 @@ PCA coordinates within 2e-6 pt).
   (2026-05-15) and the experiment notes ("4 biological samples, 2 technical replicates each").
 * CellposeSAM v4 training: see `segmentation/README.md`.
 
-## Citation and licence
+## Citation
 
-See `CITATION.cff`. Code: Apache License 2.0 (`LICENSE`).
+See `CITATION.cff`. Please also cite the article (reference to be added on publication).
+
+## Related repositories
+
+- [exm-mito-analysis](https://github.com/paucabar/exm-mito-analysis): the
+  expansion-microscopy mitochondria analysis of the same paper.
+- [exmseg](https://github.com/paucabar/exmseg): the 3D segmentation models used to
+  pre-annotate the expansion-microscopy volumes before manual curation.
+
+## License
+
+Apache License 2.0 (see `LICENSE`).

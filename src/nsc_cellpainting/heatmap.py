@@ -6,8 +6,8 @@ profiles. Columns: every feature significant at q < 0.05, re-Z-scored across the
 acquisition order DNA, ConA, ActinWGA, Mito, then shape features (no channel).
 
 Channel assignment: the FIRST channel named in the feature, so a colocalisation feature
-such as ``..._ConA_Mito`` counts as ConA. This gives 85 Mito columns, whereas the text and
-the source data count every feature that involves the Mito channel (99). Within a channel,
+such as ``..._ConA_Mito`` counts as ConA. This gives 85 Mito columns, whereas the paper text
+counts every feature that involves the Mito channel (99). Within a channel,
 columns are ordered by feature type (thin bar above the heatmap; Haralick texture split into
 sub-types), then by mean difference (BMP4 - Control), descending, as read from
 stats_vs_control.tsv.

@@ -1,0 +1,16 @@
+# Minimal subset of the conda `base` environment (Windows; envs/base.full.yml), pinned to its
+# versions: pytest for the unit tests and tifffile for tools/make_gt_images.py. Not needed
+# for the analysis steps (environment.yml). This reduced file was NOT test-installed.
+name: nsc-cellpainting-tools
+channels:
+  - defaults
+dependencies:
+  - python=3.12.7
+  - numpy=1.26.4
+  - pandas=2.2.2
+  - scipy=1.13.1
+  - matplotlib=3.9.2
+  - tifffile=2023.4.12
+  - pillow=10.4.0
+  - pyyaml=6.0.1
+  - pytest=7.4.4

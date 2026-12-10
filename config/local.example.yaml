@@ -1,8 +1,7 @@
 # Copy to config/local.yaml (git-ignored) and edit. Merged on top of the paper config:
 #   python -m nsc_cellpainting <step> --config config/paper_ctrl_bmp4.yaml --config config/local.yaml
 paths:
-  data_root: /path/to/cellpainting_data     # folder holding measurements/, max_projections/, ...
+  data_root: /path/to/cellpainting_data     # folder holding measurements/, ...
   output_dir: ../outputs                    # relative to this file, or absolute
-  exm_root: null                            # ExM analysis outputs; needed only for source-data
   # Any input folder can be overridden here if your layout differs, e.g.
   # measurements_dir: Results_v3/measurements

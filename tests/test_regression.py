@@ -6,7 +6,8 @@ holds the CellProfiler tables of the paper. The test writes into a temporary out
 
 * well_profiles.csv, stats_vs_control.tsv, qc_excluded_features.tsv and
   replicate_map_score.txt are byte-identical to reference/;
-* the counts quoted in the paper (reference/expected_counts.json);
+* the counts quoted in the paper (reference/expected_counts.json), and that `analyse`
+  writes no figures;
 * PCA scores equal the reference within 1e-6 of each column's largest |value| (the
   default scikit-learn PCA solver is randomized and unseeded; exact identity is impossible).
 
@@ -64,6 +65,7 @@ def test_paper_regression(tmp_path):
     assert _sha(out / "well_profiles.csv") == _sha(REF / "well_profiles.csv")
 
     analysis.run(cfg)
+    assert not (out / "analysis" / "figures").exists()       # `analyse` writes tables only
     for name in ("stats_vs_control.tsv", "qc_excluded_features.tsv", "replicate_map_score.txt"):
         assert _sha(out / "analysis" / name) == _sha(REF / name), name
     summary = json.loads((out / "analysis" / "summary.json").read_text(encoding="utf-8"))

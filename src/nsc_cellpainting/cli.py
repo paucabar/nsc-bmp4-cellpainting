@@ -2,18 +2,14 @@
 
 Steps, in pipeline order (each reads the outputs of the previous ones from paths.output_dir):
 
-  preprocess           CellProfiler tables -> well_profiles.csv             (cell-analysis env)
-  analyse              feature filters, Z-scores, MAP, paired t + BH         (cell-analysis env)
-  pca                  PCA scores + Fig. 1B                                  (cell-analysis env)
-  heatmap              Fig. 1C                                               (cell-analysis env)
-  panels               Fig. 1A + Suppl. Fig. 1A image panels                 (base env: tifffile,
-                                                                              scikit-image)
-  source-data          source-data workbook                                  (base env: openpyxl)
-  benchmark-f1         CellposeSAM benchmark summary, all / plate-map fields (any env)
-  export-measurements  plate-map subset of the CellProfiler tables           (any env)
+  preprocess           CellProfiler tables -> well_profiles.csv
+  analyse              feature filters, Z-scores, MAP, paired t + BH (tables only)
+  pca                  PCA scores + PCA plot (Fig. 1B)
+  heatmap              feature heatmap by channel and feature type (Fig. 1C)
+  benchmark-f1         CellposeSAM benchmark summary, all / plate-map fields
+  export-measurements  plate-map subset of the CellProfiler tables
 
-``all`` runs preprocess, analyse, pca, heatmap, panels, source-data and benchmark-f1 in
-one environment (only possible if it has every package; the paper used two, see README).
+``all`` runs preprocess, analyse, pca, heatmap and benchmark-f1.
 """
 
 from __future__ import annotations
@@ -23,9 +19,8 @@ import sys
 
 from .config import load_config
 
-STEPS = ["preprocess", "analyse", "pca", "heatmap", "panels", "source-data", "benchmark-f1",
-         "export-measurements"]
-ALL = ["preprocess", "analyse", "pca", "heatmap", "panels", "source-data", "benchmark-f1"]
+STEPS = ["preprocess", "analyse", "pca", "heatmap", "benchmark-f1", "export-measurements"]
+ALL = ["preprocess", "analyse", "pca", "heatmap", "benchmark-f1"]
 
 
 def _run_step(step: str, cfg: dict, overwrite: bool) -> None:
@@ -37,10 +32,6 @@ def _run_step(step: str, cfg: dict, overwrite: bool) -> None:
         from . import pca as m
     elif step == "heatmap":
         from . import heatmap as m
-    elif step == "panels":
-        from . import panels as m
-    elif step == "source-data":
-        from . import source_data as m
     elif step == "benchmark-f1":
         from . import segmentation_benchmark as m
     elif step == "export-measurements":

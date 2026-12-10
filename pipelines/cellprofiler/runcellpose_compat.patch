@@ -1,0 +1,32 @@
+diff --git a/active_plugins/runcellpose.py b/active_plugins/runcellpose.py
+index be54603..cf732b0 100644
+--- a/active_plugins/runcellpose.py
++++ b/active_plugins/runcellpose.py
+@@ -7,6 +7,15 @@
+ import numpy
+ import os
+ import skimage
++
++# Cellpose (numpy 2.x) serialises _seg.npy using pickle that references numpy._core,
++# which does not exist in numpy 1.x. Shim it to numpy.core so unpickling succeeds.
++if not hasattr(numpy, '_core'):
++    import sys
++    for _mod_name in list(sys.modules):
++        if _mod_name == 'numpy.core' or _mod_name.startswith('numpy.core.'):
++            sys.modules[_mod_name.replace('numpy.core', 'numpy._core', 1)] = sys.modules[_mod_name]
++    numpy._core = numpy.core
+ import importlib.metadata
+ import subprocess
+ import uuid
+@@ -86,7 +95,10 @@ CELLPOSE_DOCKERS = {'omnipose': ["cellprofiler/runcellpose_omnipose_no_pretraine
+                      "cellprofiler/runcellpose_with_pretrained:2.3.2",
+                      "cellprofiler/runcellpose_with_pretrained:2.2"],
+                      'v3': ["cellprofiler/runcellpose_with_pretrained:3.1.1.2"],
+-                     'v4': ["cellprofiler/runcellpose_with_pretrained:4.0.6"]}
++                     # Local CUDA 12.8 builds required for Blackwell (sm_120) GPUs
++                     'v4': ["cellpose-pretrained:4.0.6-cu128",
++                             "cellpose-custom:4.0.6-cu128",
++                             "cellprofiler/runcellpose_with_pretrained:4.0.6"]}
+ 
+ "Detection mode"
+ MODEL_NAMES = {'omnipose':['cyto','nuclei','cyto2','custom'],
