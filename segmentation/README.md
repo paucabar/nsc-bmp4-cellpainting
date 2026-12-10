@@ -20,7 +20,7 @@ hard-coded for the analysis machine were replaced by arguments; otherwise the co
   QuPath and exported as 1080 x 1080 instance masks. Counted from the 96 image/mask pairs of
   the split folders: 45 Control, 20 BMP4 and 31 fields from co-culture conditions of the same
   plate that are not part of the paper (19 NSC + BEND endothelial cells, 12 NSC + BEND +
-  Noggin). (The annotation log lists 46 Control fields, i.e. 97 in total.) The GT file names
+  Noggin). The GT file names
   use the Harmony row/column (`R05-C01` = well E1) and a **0-based** field number (PTBIOP
   importer), so `R04-C01-F35` is Harmony field 36 (projection `r04c01f36p20-ch..t01.tiff`).
   The two-channel GT images equal the CellProfiler maximum projections [ch01, ch03] of
