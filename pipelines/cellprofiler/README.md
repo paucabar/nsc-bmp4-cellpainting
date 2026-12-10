@@ -64,7 +64,7 @@ objects touching the border removed, GPU on.
 ## Running
 
 Set the Default Input Folder so that `models/cpsam_coculture_cellpainting_v4` exists in it
-(the model is in the Zenodo record), the Default Output Folder to where results should go,
+(the model is in the Zenodo record https://doi.org/10.5281/zenodo.25074106), the Default Output Folder to where results should go,
 drag the images into the Images module, then e.g.
 
 ```

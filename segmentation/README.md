@@ -51,4 +51,4 @@ hard-coded for the analysis machine were replaced by arguments; otherwise the co
 The paper deposit is planned to contain the Control and BMP4 ground truth only (65 fields).
 With it you can re-run `benchmark.py` on the 4 Control/BMP4 eval fields, but not retrain the
 model exactly (31 training/test/eval fields come from conditions outside the paper). The model
-weights themselves are deposited (Zenodo).
+weights themselves are deposited at Zenodo (https://doi.org/10.5281/zenodo.25074106).

@@ -55,8 +55,9 @@ environment.
 ## Data
 
 Expected layout of the data folder (`paths.data_root`). The images, tables, ground truth and
-model will be deposited in public archives (BioImage Archive / Zenodo; links to be added
-here):
+model are deposited in public archives: CellposeSAM model and benchmark tables at Zenodo
+(https://doi.org/10.5281/zenodo.25074106); images, ground truth and tables at the BioImage Archive (accession to be
+added):
 
 ```
 <data_root>/
@@ -74,7 +75,7 @@ written by an earlier step):
 |---|---|
 | `preprocess` (then `analyse`, `pca`, `heatmap`), regression test | the four CellProfiler tables `CellPainting_{Image,Cells,Nuclei,Cytoplasm}.csv` → `measurements/` |
 | `benchmark-f1` | `finetuned_results.csv`, `pretrained_results.csv` → `cellpose_benchmark/results_v4/` |
-| `segmentation/` scripts | model weights `cpsam_coculture_cellpainting_v4`; ground-truth image/mask pairs (`*_img.tif`, `*_mask.tif`, deposited ready to use); see `segmentation/README.md` |
+| `segmentation/` scripts | model weights `cpsam_coculture_cellpainting_v4` (Zenodo, https://doi.org/10.5281/zenodo.25074106); ground-truth image/mask pairs (`*_img.tif`, `*_mask.tif`, deposited ready to use); see `segmentation/README.md` |
 | from raw images | Harmony TIFF export of the 16 wells (with the filtered `index.xml`) |
 
 From raw images to tables (not needed to reproduce the figures from the tables):
