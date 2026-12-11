@@ -1,5 +1,7 @@
 # nsc-bmp4-cellpainting
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25105358.svg)](https://doi.org/10.5281/zenodo.25105358)
+
 Cell Painting profiling of Control vs BMP4-treated adult neural stem cells. The Python
 package is imported as `nsc_cellpainting`.
 
@@ -221,7 +223,9 @@ dates/ids; PCA coordinates within 2e-6 pt).
 
 ## Citation
 
-See `CITATION.cff`. Please also cite the article (reference to be added on publication).
+See `CITATION.cff`. Release v1.0.0 is archived on Zenodo, https://doi.org/10.5281/zenodo.25105359
+(all versions: https://doi.org/10.5281/zenodo.25105358). Please also cite the article (reference to be
+added on publication).
 
 ## Related repositories
 
