@@ -12,7 +12,7 @@ Operetta CLS and analysed with CellProfiler.
 
 It turns CellProfiler single-cell tables into one profile per well, filters and normalises
 the features, tests BMP4 against Control with the mouse as the pairing unit, and plots the
-results (PCA, Fig. 1B; feature heatmap, Fig. 1C). The CellProfiler pipelines, the Cellpose
+results (PCA and a feature heatmap). The CellProfiler pipelines, the Cellpose
 model training/benchmark scripts, the Docker recipe used for segmentation and the scripts
 used to prepare the image deposit are included.
 
@@ -136,8 +136,8 @@ memory (peak 6.8 GB measured); with 16-well tables much less. Everything else ta
 |---|---|---|
 | `preprocess` | `well_profiles.csv`, `qc/wells.tsv` | Methods counts (683/928 fields, 8,538/9,442 cells) |
 | `analyse` | tables only: `analysis/stats_vs_control.tsv`, `qc_excluded_features.tsv`, `features_analysed.tsv`, `replicate_map_score.txt`, `summary.json` | 3,136 → 2,341 features, MAP 0.812, 1,277 significant (491 up), Mito 99/329 |
-| `pca` | `pca/pca_scores.csv` (scores and % variance), `figures/pca_control_bmp4.{pdf,svg,png}` | Fig. 1B (PC1 62 %, PC2 13 %) |
-| `heatmap` | `figures/heatmap_by_channel_types_wavelength{,_fig}.{pdf,svg,png}` | Fig. 1C (`_fig` = published design) |
+| `pca` | `pca/pca_scores.csv` (scores and % variance), `figures/pca_control_bmp4.{pdf,svg,png}` | PCA (PC1 62 %, PC2 13 %) |
+| `heatmap` | `figures/heatmap_by_channel_types_wavelength{,_fig}.{pdf,svg,png}` | feature heatmap (`_fig` = design used in the article) |
 | `benchmark-f1` | `segmentation_benchmark/summary.tsv`, `per_image.tsv` | segmentation F1 (Methods) |
 | `export-measurements` | `measurements_subset/*.csv` | 16-well tables for deposit |
 
@@ -179,9 +179,9 @@ memory (peak 6.8 GB measured); with 16-well tables much less. Everything else ta
 
 * **PCA is not bit-reproducible.** For a 16 x 2,341 matrix scikit-learn's default solver is
   a randomized SVD without a fixed seed, so PCA scores change between runs by ~1e-9 to 1e-6
-  (scores range ±60); the figure PNG does not change. The published component signs were
+  (scores range ±60); the figure PNG does not change. The component signs in the article were
   obtained with scikit-learn 1.8.0.
-* **Fig. 1C channel blocks** assign each feature to the *first* channel in its name, so
+* **Heatmap channel blocks** assign each feature to the *first* channel in its name, so
   colocalisation features such as `ConA_Mito` count under ConA: 85 Mito columns, while the
   text counts all features that involve Mito (99 of 329).
 * **One kept cell has no cytoplasm** (well D2, field 56: a 102-px cell inside its 851-px

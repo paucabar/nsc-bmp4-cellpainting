@@ -1,4 +1,4 @@
-"""PCA of the analysed, Z-scored well profiles (paper Fig. 1B) and the scores table.
+"""PCA of the analysed, Z-scored well profiles and the scores table.
 
 The features (2,341 in the paper) are standardised across wells (missing values -> 0) and
 projected on the first two principal components with scikit-learn's ``PCA(n_components=2)``.

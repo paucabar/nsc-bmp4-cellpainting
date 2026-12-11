@@ -38,8 +38,8 @@ analysis:
 
 figures:
   pca:
-    stem: pca_control_bmp4                         # Fig. 1B
+    stem: pca_control_bmp4                         # PCA plot
   heatmap:
-    variants:                                      # Fig. 1C (journal = published design)
+    variants:                                      # feature heatmap (journal = design used in the article)
       annotated: heatmap_by_channel_types_wavelength
       journal: heatmap_by_channel_types_wavelength_fig

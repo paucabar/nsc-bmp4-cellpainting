@@ -4,8 +4,8 @@ Steps, in pipeline order (each reads the outputs of the previous ones from paths
 
   preprocess           CellProfiler tables -> well_profiles.csv
   analyse              feature filters, Z-scores, MAP, paired t + BH (tables only)
-  pca                  PCA scores + PCA plot (Fig. 1B)
-  heatmap              feature heatmap by channel and feature type (Fig. 1C)
+  pca                  PCA scores + PCA plot
+  heatmap              feature heatmap by channel and feature type
   benchmark-f1         CellposeSAM benchmark summary, all / plate-map fields
   export-measurements  plate-map subset of the CellProfiler tables
 

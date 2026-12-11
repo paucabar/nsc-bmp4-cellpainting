@@ -153,7 +153,7 @@ def test_feature_annotation():
     assert analysis.is_mito_feature(f)
     assert analysis.channel_of("Nuclei_Texture_Entropy_DNA_10_00_256") == "DNA"
     from nsc_cellpainting.heatmap import feature_type, first_channel
-    assert first_channel(f) == "ConA"            # Fig. 1C convention (85 vs 99 Mito)
+    assert first_channel(f) == "ConA"            # heatmap convention (85 vs 99 Mito)
     assert feature_type("Nuclei_Texture_Entropy_DNA_10_00_256") == "t_entropy"
     assert feature_type("Cells_AreaShape_Area") == "shape"
 

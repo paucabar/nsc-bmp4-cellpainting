@@ -1,4 +1,4 @@
-"""Heatmap of all significant features grouped by channel and feature type (paper Fig. 1C).
+"""Heatmap of all significant features grouped by channel and feature type.
 
 Rows: the 8 biological-replicate means (Control S1-S4, BMP4 S1-S4) of the Z-scored
 profiles. Columns: every feature significant at q < 0.05, re-Z-scored across the 8 rows
@@ -13,7 +13,7 @@ sub-types), then by mean difference (BMP4 - Control), descending, as read from
 stats_vs_control.tsv.
 
 Two variants (``figures.heatmap.variants``): ``annotated`` (channel names with column counts,
-condition colour bar) and ``journal`` (the design of the published Fig. 1C: channel names in
+condition colour bar) and ``journal`` (the design used in the article: channel names in
 white on boxes in the channel colour, Vh/BMP4 row labels, no counts).
 """
 
