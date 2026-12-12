@@ -6,7 +6,7 @@ projected on the first two principal components with scikit-learn's ``PCA(n_comp
 Reproducibility note: for a 16 x 2,341 matrix scikit-learn's default ``svd_solver='auto'``
 selects the randomized solver without a fixed seed, so scores differ between runs by about
 1e-9 to 1e-6 (absolute; scores range about +/-60). Component signs and the explained
-variance are stable. The paper call is kept unchanged; see README "Known quirks".
+variance are stable. The paper call is kept unchanged; see README "Reproduction notes".
 """
 
 from __future__ import annotations

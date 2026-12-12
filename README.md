@@ -175,7 +175,7 @@ memory (peak 6.8 GB measured); with 16-well tables much less. Everything else ta
   More than one treatment works in `analyse` (BH over all features x treatments, as in the
   original code), but the summary and the plots report `experiment.treatment` only.
 
-## Known quirks (kept so the published numbers are reproduced)
+## Reproduction notes
 
 * **PCA is not bit-reproducible.** For a 16 x 2,341 matrix scikit-learn's default solver is
   a randomized SVD without a fixed seed, so PCA scores change between runs by ~1e-9 to 1e-6
